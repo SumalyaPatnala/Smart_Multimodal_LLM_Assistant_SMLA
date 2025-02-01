@@ -200,7 +200,7 @@ def summarize_transcript(transcription, model_name="mistral"):
 # Academic Paper Functions
 def extract_pdf_text(uploaded_file):
     file_content = BytesIO(uploaded_file.read())
-    loader = UnstructuredPDFLoader(file=file_content)
+    loader = UnstructuredPDFLoader(file_path=None, file=file_content)
     return loader.load()
 
 
