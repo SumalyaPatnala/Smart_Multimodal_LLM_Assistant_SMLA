@@ -1,6 +1,6 @@
 import streamlit as st
 import torch
-from transformers import BlipProcessor, BlipForConditionalGeneration, WhisperProcessor, WhisperForConditionalGeneration
+from transformers import WhisperProcessor, WhisperForConditionalGeneration, AutoProcessor, AutoModelForImageTextToText
 from PIL import Image
 import cv2
 import yt_dlp
@@ -25,13 +25,18 @@ from jiwer import wer
 from nltk.translate.bleu_score import sentence_bleu
 from rouge_score import rouge_scorer
 from sentence_transformers import SentenceTransformer, util
+from huggingface_hub import login
+
+# Authenticate using Hugging Face token
+login(token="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")
+
 
 # YouTube API Setup
 API_KEY = "AIzaSyAaPAeBsnaLq-3XE4n5syqXowJeM0CAE7c"  # Replace with your YouTube API Key
 
 # Load models
-blip_processor = BlipProcessor.from_pretrained("Salesforce/blip-image-captioning-base")
-blip_model = BlipForConditionalGeneration.from_pretrained("Salesforce/blip-image-captioning-base")
+blip_processor = AutoProcessor.from_pretrained("Salesforce/blip-image-captioning-base")
+blip_model = AutoModelForImageTextToText.from_pretrained("Salesforce/blip-image-captioning-base")
 whisper_processor = WhisperProcessor.from_pretrained("openai/whisper-base")
 whisper_model = WhisperForConditionalGeneration.from_pretrained("openai/whisper-base")
 
@@ -214,8 +219,8 @@ def filter_complex_metadata(document):
             del document.metadata[key]
     return document
 
-
-def create_vector_db(data, model_name='nomic-embed-text'):
+# nomic-embed-text
+def create_vector_db(data, model_name='mistral'):
     data = [filter_complex_metadata(doc) for doc in data]
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
     chunks = text_splitter.split_documents(data)
@@ -289,7 +294,7 @@ def main():
         st.header("Academic Papers Analysis")
 
         research_field = st.text_input("Enter the field of study (e.g., Social Innovation, Healthcare, AI):")
-        model_name = st.selectbox("Select the model", ["mistral", "llama2", "gemma"])
+        model_name = st.selectbox("Select the model", ["deepseek-r1","mistral", "llama3", "gemma"])
 
         uploaded_files = st.file_uploader("Upload PDF files", type=["pdf"], accept_multiple_files=True)
         if uploaded_files:
